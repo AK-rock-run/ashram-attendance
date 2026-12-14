@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 from backend.database import engine, Base, SessionLocal
 from backend import models
 
+from backend.core import models as auth_models
+from backend.core.auth import router as auth_router
+
 app = FastAPI()
+app.include_router(auth_router)
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
