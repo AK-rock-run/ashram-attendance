@@ -1,7 +1,7 @@
-
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from typing import Literal
@@ -91,8 +91,6 @@ def calculate_distance(lat1, lon1, lat2, lon2):
 
 
 @app.post("/scan")
-
-@app.post("/scan")
 def create_scan(
     data: ScanCreate,
     db: Session = Depends(get_db),
@@ -105,6 +103,16 @@ def create_scan(
 
     reasons = []
     distance = None
+
+    # Repeated direction check: IN after IN, or OUT after OUT
+    last_scan = db.scalar(
+        select(Scan)
+        .where(Scan.member_id == member.id)
+        .order_by(Scan.scanned_at.desc(), Scan.id.desc())
+        .limit(1)
+    )
+    if last_scan and last_scan.direction == data.direction:
+        reasons.append(f"Repeated {data.direction}")
 
     # Check whether location is available
     if data.latitude is None or data.longitude is None:
@@ -170,4 +178,3 @@ def create_scan(
         "distance_m": round(distance, 2) if distance is not None else None,
         "flags": reasons,
     }
-
