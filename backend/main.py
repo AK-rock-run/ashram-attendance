@@ -12,13 +12,16 @@ from backend.database import engine, Base, SessionLocal
 from backend import models
 
 from backend.core import models as auth_models
-from backend.core.auth import router as auth_router
+from backend.core.auth import router as auth_router 
+from backend.core import face_db
+from backend.core.faces import router as faces_router
 
 from math import radians, sin, cos, sqrt, atan2
 from backend.core.models import Scan, Flag, Building
 
 app = FastAPI()
 app.include_router(auth_router)
+app.include_router(faces_router)
 
 # Create database tables
 Base.metadata.create_all(bind=engine)

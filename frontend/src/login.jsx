@@ -77,7 +77,7 @@ export default function Login() {
     localStorage.removeItem("token");
     setMember(null);
   }
-
+ 
   return (
     <main style={{ maxWidth: 360, margin: "40px auto", padding: 16 }}>
       {member ? (
@@ -85,6 +85,7 @@ export default function Login() {
           <h2>Welcome, {member.name}</h2>
           <p>ID: {member.hr_id}</p>
           <p>Room: {member.room_no}</p>
+          <p><a href="/enrol">Set up my face photo</a></p>
           <button style={box} onClick={logout}>Log out</button>
         </>
       ) : (
@@ -93,7 +94,7 @@ export default function Login() {
 
           <input
             style={box}
-            placeholder="HR ID"
+            placeholder="ID"
             value={hrId}
             onChange={(e) => setHrId(e.target.value)}
             required
