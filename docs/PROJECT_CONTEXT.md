@@ -64,3 +64,6 @@ Problems now: none.
 10. Deploy on an ashram server with HTTPS
 11. Testing with real users, one-building trial
 12. README, guard guide, handover, tag v1.0
+
+- Windows blocks .exe launchers (Application Control). Never use fastapi.exe, uvicorn.exe or a bare pip.
+- Start backend: python run_backend.py (or python run_backend.py noreload). Install: python -m pip install ...

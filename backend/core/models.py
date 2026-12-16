@@ -24,9 +24,10 @@ class Member(Base):
     name: Mapped[str] = mapped_column(String(100))
     building_id: Mapped[int] = mapped_column(ForeignKey("buildings.id"))
     room_no: Mapped[str] = mapped_column(String(20))
-    pin_hash: Mapped[str] = mapped_column(String(100))
+    pin_hash: Mapped[str | None] = mapped_column(String(100))
     failed_attempts: Mapped[int] = mapped_column(default=0)
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    mobile: Mapped[str | None] = mapped_column(String(15), unique=True, index=True)
 
 
 class Scan(Base):

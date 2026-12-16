@@ -1,1 +1,3 @@
 # ashram-attendance
+- Windows blocks .exe launchers (Application Control). Never use fastapi.exe, uvicorn.exe or a bare pip.
+- Start backend: python run_backend.py (or python run_backend.py noreload). Install: python -m pip install ...
