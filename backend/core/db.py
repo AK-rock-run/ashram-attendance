@@ -1,5 +1,5 @@
 
-from ..database import Base, engine, SessionLocal
+from backend.database import Base, engine, SessionLocal
 
 
 def get_db():
