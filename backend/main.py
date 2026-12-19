@@ -19,11 +19,13 @@ from backend.core.faces import router as faces_router
 from math import radians, sin, cos, sqrt, atan2
 from backend.core.models import Scan, Flag, Building
 from backend.core.checkin import router as checkin_router 
+from backend.core.guard import router as guard_router
 
 app = FastAPI()
 app.include_router(auth_router)
 app.include_router(faces_router)
 app.include_router(checkin_router)
+app.include_router(guard_router)
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
