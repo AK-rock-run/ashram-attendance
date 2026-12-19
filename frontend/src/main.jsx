@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.jsx'
 import Login from './login.jsx'
 import Enrol from "./Enrol.jsx";
+import Scan from "./Scan.jsx"
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<App />} />
         <Route path="/enrol" element={<Enrol />} />
+        <Route path="/scan" element={<Scan />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
