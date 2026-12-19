@@ -1,12 +1,7 @@
-import hmac
-import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
-from fastapi.security import APIKeyHeader
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,17 +17,6 @@ CONSENT_VERSION = "v1-draft"  # change when the approved consent wording changes
 MAX_BYTES = 3 * 1024 * 1024
 SAME_PERSON_MIN = 0.30  # the 3 photos must look like one person
 UPLOAD_DIR = Path(__file__).resolve().parents[1] / "uploads" / "faces"
-
-admin_header = APIKeyHeader(name="X-Admin-Key", auto_error=False)
-
-
-def require_admin(key: str | None = Depends(admin_header)):
-    """Temporary guard check until real guard accounts exist."""
-    expected = os.environ.get("ADMIN_KEY")
-    if not expected:
-        raise HTTPException(503, "Admin approval is not set up (ADMIN_KEY missing)")
-    if not key or not hmac.compare_digest(key.encode(), expected.encode()):
-        raise HTTPException(403, "Not allowed")
 
 
 @router.get("/status")
@@ -90,37 +74,3 @@ def enroll(
     profile.reviewed_at = None
     db.commit()
     return {"status": "pending"}
-
-
-@router.get("/admin/pending", dependencies=[Depends(require_admin)])
-def pending_list(db: Session = Depends(get_db)):
-    rows = db.execute(
-        select(FaceProfile, Member)
-        .join(Member, Member.id == FaceProfile.member_id)
-        .where(FaceProfile.status == "pending")
-        .order_by(FaceProfile.created_at)
-    ).all()
-    return [
-        {"member_id": m.id, "hr_id": m.hr_id, "name": m.name, "submitted_at": p.created_at}
-        for p, m in rows
-    ]
-
-
-@router.get("/admin/{member_id}/photo", dependencies=[Depends(require_admin)])
-def photo(member_id: int):
-    path = UPLOAD_DIR / f"{member_id}.jpg"
-    if not path.exists():
-        raise HTTPException(404, "No photo")
-    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
-
-
-@router.post("/admin/{member_id}/{decision}", dependencies=[Depends(require_admin)])
-def decide(member_id: int, decision: Literal["approve", "reject"], db: Session = Depends(get_db)):
-    profile = db.scalar(select(FaceProfile).where(FaceProfile.member_id == member_id))
-    if profile is None:
-        raise HTTPException(404, "No profile")
-    profile.status = "approved" if decision == "approve" else "rejected"
-    profile.reviewed_by = "admin key"
-    profile.reviewed_at = datetime.now(timezone.utc)
-    db.commit()
-    return {"member_id": member_id, "status": profile.status}
